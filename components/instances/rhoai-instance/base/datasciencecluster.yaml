@@ -8,6 +8,10 @@ metadata:
     app.kubernetes.io/name: datasciencecluster
 spec:
   components:
+    aigateway:
+      managementState: Managed
+      modelsAsAService:
+        managementState: Managed
     aipipelines:
       managementState: Managed
     dashboard:
@@ -17,7 +21,7 @@ spec:
     kserve:
       managementState: Managed
       modelsAsService:
-        managementState: Managed
+        managementState: Removed
       nim:
         managementState: Managed
       rawDeploymentServiceConfig: Headed
@@ -26,12 +30,14 @@ spec:
       defaultLocalQueueName: default
       managementState: Removed
     llamastackoperator:
-      managementState: Managed
+      managementState: Removed
     mlflowoperator:
       managementState: Managed
     modelregistry:
       managementState: Managed
       registriesNamespace: rhoai-model-registries
+    ogx:
+      managementState: Managed
     ray:
       managementState: Managed
     trainer:
