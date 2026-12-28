@@ -36,7 +36,6 @@ spec:
     disablePerformanceMetrics: false
     disableBYONImageStream: false
     disableModelRegistry: false
-    maasAuthPolicies: true
     mcpCatalog: true
     disableTracking: false
   genAiStudioConfig:
