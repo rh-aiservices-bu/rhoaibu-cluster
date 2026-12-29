@@ -36,26 +36,54 @@ spec:
               name: instance-nvidia-operator
               path: components/instances/nvidia-oper-instance/aggregate/overlays/default
               namespace: openshift-gitops
-    - list:
-        elements:
-          - cluster: local
-            values:
-              name: instance-ocp-virt
-              path: components/instances/ocp-virt-instance/base
-              namespace: openshift-gitops
-    - list:
-        elements:
-          - cluster: local
-            values:
-              name: instance-ocp-lightspeed
-              path: components/instances/ocp-lightspeed-instance/overlays
-              namespace: openshift-gitops
+    # - list:
+    #     elements:
+    #       - cluster: local
+    #         values:
+    #           name: instance-ocp-lightspeed
+    #           path: components/instances/ocp-lightspeed-instance/overlays
+    #           namespace: openshift-gitops
     - list:
         elements:
           - cluster: local
             values:
               name: instance-external-secrets
               path: components/instances/external-secrets-instance/overlays
+              namespace: openshift-gitops
+    - list:
+        elements:
+          - cluster: local
+            values:
+              name: instance-kuadrant
+              path: components/instances/connectivity-link-instance/base
+              namespace: openshift-gitops
+    - list:
+        elements:
+          - cluster: local
+            values:
+              name: instance-jobset
+              path: components/instances/jobset-instance/base
+              namespace: openshift-gitops
+    - list:
+        elements:
+          - cluster: local
+            values:
+              name: instance-lws
+              path: components/instances/leader-worker-set-instance/base
+              namespace: openshift-gitops
+    - list:
+        elements:
+          - cluster: local
+            values:
+              name: instance-efs
+              path: components/instances/efs-instance/base
+              namespace: openshift-gitops
+    - list:
+        elements:
+          - cluster: local
+            values:
+              name: instance-acm
+              path: components/instances/acm-instance/base
               namespace: openshift-gitops
   template:
     metadata:
@@ -75,6 +103,12 @@ spec:
         #     duration: 5s
         #     factor: 2
         #     maxDuration: 10m
+      ignoreDifferences:
+        - group: perses.dev
+          kind: PersesDatasource
+          jsonPointers:
+            - /metadata/labels
+            - /metadata/annotations
       source:
         repoURL: https://github.com/rh-aiservices-bu/rhoaibu-cluster
         targetRevision: dev

@@ -1,0 +1,16 @@
+- op: replace
+  path: /spec/template/spec/source/targetRevision
+  value: rhoai36 # Adjust it to the desired branch for CAIPROD
+- op: replace
+  path: /spec/generators/0/git/revision
+  value: rhoai36 # Adjust it to the desired branch for CAIPROD
+- op: add
+  path: /spec/generators/0/git/directories/-
+  value:
+    path: components/operators/openshift-data-foundation-operator
+    exclude: true
+- op: add
+  path: /spec/generators/0/git/directories/-
+  value:
+    path: components/operators/advanced-cluster-management
+    exclude: true

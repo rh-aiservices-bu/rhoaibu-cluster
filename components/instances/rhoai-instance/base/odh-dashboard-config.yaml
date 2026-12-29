@@ -2,9 +2,7 @@ apiVersion: opendatahub.io/v1alpha
 kind: OdhDashboardConfig
 metadata:
   annotations:
-    internal.config.kubernetes.io/previousKinds: OdhDashboardConfig
-    internal.config.kubernetes.io/previousNames: odh-dashboard-config
-    internal.config.kubernetes.io/previousNamespaces: default
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: "2"
   name: odh-dashboard-config
   labels:
@@ -13,97 +11,44 @@ metadata:
   namespace: redhat-ods-applications
 spec:
   dashboardConfig:
-    enablement: true
-    disableDistributedWorkloads: true
-    disableProjects: false
-    disableBiasMetrics: false
-    disableSupport: true
-    disablePipelines: false
+    externalVectorStores: false
+    vLLMDeploymentOnMaaS: true
+    disableProjectScoped: false
+    aiAssetCustomEndpoints: true
+    disableLMEval: false
+    promptManagement: true
+    autorag: true
+    deploymentWizardYAMLViewer: false
     disableProjectSharing: false
-    disableModelServing: false
-    disableKServe: false
-    disableAcceleratorProfiles: false
+    disableNIMModelServing: false
     disableCustomServingRuntimes: false
-    disableModelMesh: false
-    disableISVBadges: false
-    disableInfo: true
+    genAiStudio: true
+    automl: true
+    disableFeatureStore: false
+    observabilityDashboard: true
+    disableKServeAuth: false
+    disableAdminConnectionTypes: false
+    disableKServeMetrics: false
+    disableModelCatalog: false
+    modelAsService: true
+    disableServingRuntimeParams: false
     disableClusterManager: false
     disablePerformanceMetrics: false
     disableBYONImageStream: false
+    disableModelRegistry: false
+    mcpCatalog: true
     disableTracking: false
-    disableModelCatalog: false
-  groupsConfig:
-    adminGroups: "rhoai-admins,rhods-admins, cluster-admins"
-    allowedGroups: "system:authenticated"
-  modelServerSizes:
-    - name: Small
-      resources:
-        limits:
-          cpu: "2"
-          memory: 8Gi
-        requests:
-          cpu: "1"
-          memory: 4Gi
-    - name: Medium
-      resources:
-        limits:
-          cpu: "6"
-          memory: 16Gi
-        requests:
-          cpu: "4"
-          memory: 8Gi
-    - name: Large
-      resources:
-        limits:
-          cpu: "10"
-          memory: 20Gi
-        requests:
-          cpu: "6"
-          memory: 16Gi
+  genAiStudioConfig:
+    aiAssetCustomEndpoints:
+      clusterDomains: []
+      externalProviders: true
+  hardwareProfileOrder: []
+  modelServing:
+    deploymentStrategy: rolling
+    isLLMdDefault: false
   notebookController:
-    enabled: false
+    enabled: true
     notebookNamespace: rhods-notebooks
     pvcSize: 20Gi
-  notebookSizes:
-    - name: Tiny
-      resources:
-        limits:
-          cpu: "1"
-          memory: 1Gi
-        requests:
-          cpu: 500m
-          memory: 1Gi
-    - name: Small
-      resources:
-        limits:
-          cpu: "2"
-          memory: 8Gi
-        requests:
-          cpu: "1"
-          memory: 8Gi
-    - name: Medium
-      resources:
-        limits:
-          cpu: "6"
-          memory: 24Gi
-        requests:
-          cpu: "3"
-          memory: 16Gi
-    - name: Large
-      resources:
-        limits:
-          cpu: "14"
-          memory: 56Gi
-        requests:
-          cpu: "7"
-          memory: 56Gi
-    - name: X Large
-      resources:
-        limits:
-          cpu: "30"
-          memory: 120Gi
-        requests:
-          cpu: "15"
-          memory: 120Gi
   templateDisablement: []
   templateOrder: []

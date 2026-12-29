@@ -6,11 +6,28 @@ commonAnnotations:
 
 resources:
   - ../default
+  - service-ca-injection.yaml
+  - kuadrant-persesdatasource-fix.yaml
+
+patches:
+  - target:
+      kind: DSCInitialization
+      name: default-dsci
+    patch: |-
+      - op: add
+        path: /spec/monitoring/metrics
+        value:
+          storage:
+            size: 5Gi
+            retention: 1d
+      - op: add
+        path: /spec/monitoring/namespace
+        value: redhat-ods-monitoring
 
 components:
-  - ../../components/codeflare
-  - ../../components/custom-workbenches
+  # - ../../components/custom-workbenches
   - ../../components/metrics
-  - ../../components/odh-applications
+  # - ../../components/odh-applications
   - ../../components/model-registry
-  - ../../components/accelerator-profiles
+  - ../../components/mlflow
+  # - ../../components/accelerator-profiles
