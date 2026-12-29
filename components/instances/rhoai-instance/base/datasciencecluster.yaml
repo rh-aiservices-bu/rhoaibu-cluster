@@ -20,8 +20,6 @@ spec:
       managementState: Managed
     kserve:
       managementState: Managed
-      modelsAsService:
-        managementState: Removed
       nim:
         managementState: Managed
       rawDeploymentServiceConfig: Headed
@@ -29,8 +27,8 @@ spec:
       defaultClusterQueueName: default
       defaultLocalQueueName: default
       managementState: Removed
-    llamastackoperator:
-      managementState: Removed
+    mcplifecycleoperator:
+      managementState: Managed
     mlflowoperator:
       managementState: Managed
     modelregistry:
@@ -42,8 +40,9 @@ spec:
       managementState: Managed
     trainer:
       managementState: Managed
+    # RHOAI 3.6: training operator v1 is obsolete, webhook rejects Managed. Use trainer v2
     trainingoperator:
-      managementState: Managed
+      managementState: Removed
     trustyai:
       eval:
         lmeval:

@@ -1,6 +1,6 @@
 - op: replace
   path: /spec/template/spec/source/targetRevision
-  value: rhoai34
+  value: rhoai36
 - op: remove
   path: /spec/generators/0/list/elements/1
 - op: remove
