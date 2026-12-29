@@ -1,0 +1,19 @@
+- op: replace
+  path: /spec/template/spec/source/targetRevision
+  value: rhoai34 # Adjust it to the desired branch for CAI
+- op: remove
+  path: /spec/generators/8
+- op: remove
+  path: /spec/generators/7
+- op: remove
+  path: /spec/generators/6
+- op: remove
+  path: /spec/generators/5
+- op: remove
+  path: /spec/generators/3
+- op: remove
+  path: /spec/generators/2
+- op: remove
+  path: /spec/generators/1
+- op: remove
+  path: /spec/generators/0
