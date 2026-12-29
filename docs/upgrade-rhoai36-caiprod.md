@@ -22,6 +22,12 @@ The upgrade is one way. OLM does not allow going back to 3.5 once 3.6 is install
 - `instance-maas` is a hand made app (not in git), auto sync. Its revision is patched by hand.
 - Two live workarounds have `opendatahub.io/managed: "false"`: ConfigMap `federation-config` (3.5 module list + 6 community plugins) and Deployment `opendatahub-feast-operator` (1Gi memory, OOM at 512Mi). They must come off before the upgrade, or the 3.6 dashboard keeps the 3.5 module list.
 - Leftover `default-llamastackoperator` (from 3.4.6) still runs `llama-stack-k8s-operator-controller-manager`, used by 2 LlamaStackDistributions (`llm/lsd-genai-playground`, `hospital-helpdesk/lsd-genai-playground`). In 3.6 they will probably lose the operator. Pods should keep running but are not managed anymore. Move them to OGX later.
+- **Found during the caiprod upgrade (2026-12-29):** after the reinstall, `WorkbenchesReady=False ManifestApplyFailed` because 3.6 moves the metrics port of `notebook-controller-service` (8080 -> 8443, name `nbc-metrics`) and `odh-notebook-controller-service` (name `metrics`). Server side apply keeps the old 8080 port, so the name is duplicated. Fix: backup and delete both Services, the operator recreates them.
+- **Found during the caiprod upgrade:** `AIPipelinesReady=False MonitoringReconcileFailed`, COO policy denies `servicemonitors` create in `redhat-ods-monitoring`. In 3.6 the DSPO reconciles the aipipelines module, so its SA `data-science-pipelines-operator-controller-manager` is now in `rhods-operator-coo-authz.yaml`.
+- **Found during the caiprod upgrade:** the 3.6.0 `maas-api` crashloops with `no migration found for version 9`. 3.5.7 maas-api embeds two extra migrations (8 `display_name`, 9 `issuer`, both `ADD COLUMN IF NOT EXISTS ... NOT NULL DEFAULT ''`) that 3.6.0 doesn't have (3.6.0 only knows up to 7, it is built on top of 3.5.5). The old 3.5.7 pod keeps serving during the rolling update. Fix: `pg_dump` the `maas` DB (postgres in redhat-ods-applications), then `UPDATE schema_migrations SET version=7, dirty=false WHERE version=9`. The columns stay, inserts work with the defaults. Undo: set version back to 9.
+- **Found during the caiprod upgrade:** `kserve-module-controller-manager` (new in 3.6) OOMKilled at 1Gi ~30s after start on caiprod (big cluster cache). Workaround: 2Gi + `opendatahub.io/managed=false`. Feast operator OOM at 512Mi again: 1Gi + `opendatahub.io/managed=false`.
+- **Found during the caiprod upgrade:** the 3.6 KServe changes the predictor pod template, so all InferenceServices roll a new ReplicaSet. With all GPUs in use, RollingUpdate surge pods can steal a GPU from another model. Single-replica GPU models in a 1-GPU-quota namespace need `deploymentStrategy: Recreate`, or the rollout waits forever on the quota.
+- In 3.6 the operator rewrites `federation-config` with 13 modules (agentOps, automl, autorag, coreBff, dataConnectHub, evalHub, genAi, maas, mlflow, mlflowEmbedded, modelRegistry, notebooks, perses) and adds an empty `community-federation-config.json` key, but the dashboard still reads only `module-federation-config.json`. So the 6 community plugins are appended there again, with `opendatahub.io/managed=false`.
 - Old `Tenant models-as-a-service/default-tenant` shows `PlatformReconcileFailed` (Perses denial from 12-20). It's 3.4 era, 3.5 uses `AITenant`. Recheck after the upgrade.
 
 ## Runbook
@@ -104,6 +110,15 @@ No PyTorchJob/TFJob/MPIJob in use on caiprod (checked 2026-12-29).
 
 ```bash
 oc $C delete trainingoperators.components.platform.opendatahub.io default-trainingoperator --ignore-not-found
+```
+
+### 6b. Workbenches Services with duplicated metrics port
+
+```bash
+for s in notebook-controller-service odh-notebook-controller-service; do
+  oc $C get svc $s -n redhat-ods-applications -o yaml > $s-backup.yaml
+  oc $C delete svc $s -n redhat-ods-applications
+done
 ```
 
 ### 7. Sync the DSC from git

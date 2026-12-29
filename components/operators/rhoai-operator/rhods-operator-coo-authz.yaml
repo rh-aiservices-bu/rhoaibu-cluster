@@ -45,3 +45,7 @@ subjects:
   - kind: ServiceAccount
     name: maas-controller
     namespace: redhat-ods-applications
+  # RHOAI 3.6: DSPO reconciles the aipipelines module and creates its ServiceMonitor
+  - kind: ServiceAccount
+    name: data-science-pipelines-operator-controller-manager
+    namespace: redhat-ods-applications
