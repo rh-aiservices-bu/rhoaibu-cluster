@@ -22,6 +22,8 @@ The upgrade is one way. OLM does not allow going back to 3.5 once 3.6 is install
 - `instance-maas` is a hand made app (not in git), auto sync. Its revision is patched by hand.
 - Two live workarounds have `opendatahub.io/managed: "false"`: ConfigMap `federation-config` (3.5 module list + 6 community plugins) and Deployment `opendatahub-feast-operator` (1Gi memory, OOM at 512Mi). They must come off before the upgrade, or the 3.6 dashboard keeps the 3.5 module list.
 - Leftover `default-llamastackoperator` (from 3.4.6) still runs `llama-stack-k8s-operator-controller-manager`, used by 2 LlamaStackDistributions (`llm/lsd-genai-playground`, `hospital-helpdesk/lsd-genai-playground`). In 3.6 they will probably lose the operator. Pods should keep running but are not managed anymore. Move them to OGX later.
+- **Found during the caiprod upgrade (2026-12-29):** after the reinstall, `WorkbenchesReady=False ManifestApplyFailed` because 3.6 moves the metrics port of `notebook-controller-service` (8080 -> 8443, name `nbc-metrics`) and `odh-notebook-controller-service` (name `metrics`). Server side apply keeps the old 8080 port, so the name is duplicated. Fix: backup and delete both Services, the operator recreates them.
+- **Found during the caiprod upgrade:** `AIPipelinesReady=False MonitoringReconcileFailed`, COO policy denies `servicemonitors` create in `redhat-ods-monitoring`. In 3.6 the DSPO reconciles the aipipelines module, so its SA `data-science-pipelines-operator-controller-manager` is now in `rhods-operator-coo-authz.yaml`.
 - Old `Tenant models-as-a-service/default-tenant` shows `PlatformReconcileFailed` (Perses denial from 12-20). It's 3.4 era, 3.5 uses `AITenant`. Recheck after the upgrade.
 
 ## Runbook
@@ -104,6 +106,15 @@ No PyTorchJob/TFJob/MPIJob in use on caiprod (checked 2026-12-29).
 
 ```bash
 oc $C delete trainingoperators.components.platform.opendatahub.io default-trainingoperator --ignore-not-found
+```
+
+### 6b. Workbenches Services with duplicated metrics port
+
+```bash
+for s in notebook-controller-service odh-notebook-controller-service; do
+  oc $C get svc $s -n redhat-ods-applications -o yaml > $s-backup.yaml
+  oc $C delete svc $s -n redhat-ods-applications
+done
 ```
 
 ### 7. Sync the DSC from git
