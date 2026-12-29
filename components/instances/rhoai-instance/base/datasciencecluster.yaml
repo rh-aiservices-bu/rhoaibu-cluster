@@ -1,50 +1,54 @@
 kind: DataScienceCluster
-apiVersion: datasciencecluster.opendatahub.io/v1
+apiVersion: datasciencecluster.opendatahub.io/v2
 metadata:
-  name: default
+  name: default-dsc
   annotations:
     argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: datasciencecluster
 spec:
   components:
-    codeflare:
-      devFlags: {}
+    aigateway:
+      managementState: Managed
+      modelsAsAService:
+        managementState: Managed
+    aipipelines:
       managementState: Managed
     dashboard:
-      devFlags: {}
       managementState: Managed
-    datasciencepipelines:
-      devFlags: {}
+    feastoperator:
       managementState: Managed
     kserve:
-      devFlags: {}
       managementState: Managed
       nim:
         managementState: Managed
-      rawDeploymentServiceConfig: Headless
-      serving:
-        ingressGateway:
-          certificate:
-            type: OpenshiftDefaultIngress
-        managementState: Managed
-        name: knative-serving
-    modelmeshserving:
-      devFlags: {}
+      rawDeploymentServiceConfig: Headed
+    kueue:
+      defaultClusterQueueName: default
+      defaultLocalQueueName: default
+      managementState: Removed
+    mcplifecycleoperator:
       managementState: Managed
-    ray:
-      devFlags: {}
-      managementState: Managed
-    trustyai:
-      managementState: Managed
-    workbenches:
+    mlflowoperator:
       managementState: Managed
     modelregistry:
       managementState: Managed
       registriesNamespace: rhoai-model-registries
-    llamastackoperator:
+    ogx:
       managementState: Managed
-    feastoperator:
+    ray:
       managementState: Managed
-    kueue:
+    trainer:
       managementState: Managed
+    # RHOAI 3.6: training operator v1 is obsolete, webhook rejects Managed. Use trainer v2
     trainingoperator:
+      managementState: Removed
+    trustyai:
+      eval:
+        lmeval:
+          permitCodeExecution: deny
+          permitOnline: deny
       managementState: Managed
+    workbenches:
+      managementState: Managed
+      workbenchNamespace: rhods-notebooks
