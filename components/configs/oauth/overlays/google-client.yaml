@@ -12,6 +12,7 @@ spec:
   target:
     name: google-client-secret
     creationPolicy: Owner
+    deletionPolicy: Retain
     metadata:
       annotations:
         template.openshift.io/expose-clientSecret: '{.data[''clientSecret'']}'
@@ -20,3 +21,6 @@ spec:
       remoteRef:
         key: google-client-secret
         property: clientSecret
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
